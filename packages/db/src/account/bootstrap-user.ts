@@ -11,6 +11,16 @@ function newId(): string {
   return randomBytes(16).toString("hex");
 }
 
+const DEFAULT_PERSONAL_SPACE_NAME = "Personal";
+
+/**
+ * The name a person's own organization and its default Space get at bootstrap. An install in
+ * another language sets RAKAZO_PERSONAL_SPACE_NAME; the English default keeps existing installs.
+ */
+export function personalSpaceName(source: NodeJS.ProcessEnv = process.env): string {
+  return source.RAKAZO_PERSONAL_SPACE_NAME?.trim() || DEFAULT_PERSONAL_SPACE_NAME;
+}
+
 /**
  * An organization owned by `userId`, with a default Space of the same id and name. Each step
  * joins an existing row instead of failing, so a concurrent call with the same slug converges.
@@ -106,7 +116,7 @@ export async function bootstrapUserSpace(
   const spaceId = await createOrganizationWithDefaultSpace(prisma, {
     userId: user.id,
     orgId: newId(),
-    name: "Personal",
+    name: personalSpaceName(),
     slug: personalOrganizationSlug(user.id),
   });
   await prisma.deploymentSettings.upsert({

@@ -4,8 +4,13 @@ import type { PrismaClient } from "@rakazo/db";
 import { runAsSystem } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 
-const FIRST_BOT_NAME = "Chief";
-/** Also the key earlier web clients created it with, so their Chief is found, never duplicated. */
+/**
+ * The deployment names its first bot: an install in another language sets RAKAZO_FIRST_BOT_NAME.
+ * The spawn key, not the name, finds an existing first bot; the name is display only. Earlier
+ * web clients created it named "Chief", which is also the key their bot is found by, so it is
+ * never duplicated.
+ */
+const FIRST_BOT_NAME = process.env.RAKAZO_FIRST_BOT_NAME?.trim() || "Chief";
 
 type BotCreate = {
   name: string;

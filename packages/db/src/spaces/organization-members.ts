@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { OrganizationRole } from "@rakazo/contracts";
 import { ClientError } from "@rakazo/core";
+import { personalSpaceName } from "../account/bootstrap-user.js";
 import { GUEST_ROLE, isOwnerRole, LIVE_ORGANIZATION } from "../billing/billing.js";
 import type { PrismaClient } from "../database/client.js";
 import { Prisma } from "../database/client.js";
@@ -19,8 +20,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Each invitation email, kept in the security log: no foreign keys, so deleting an organization
  * or an invitation never resets the counts. The address appears only as a keyed hash. */
 const INVITATION_SENT = "organization.invitation.sent";
-/** The Space each person gets when they join, theirs alone until they share it. */
-const OWN_SPACE_NAME = "Personal";
 
 const PENDING = "pending";
 
@@ -525,7 +524,7 @@ export async function acceptOrganizationInvitation(
             : await createOwnSpace(tx, {
                 organizationId,
                 userId: input.userId,
-                name: OWN_SPACE_NAME,
+                name: personalSpaceName(),
               });
         return { organizationId, spaceId };
       },
