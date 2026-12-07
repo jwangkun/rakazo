@@ -542,7 +542,9 @@ function generateClientIfStale(env) {
   });
 }
 
-const env = { ...process.env, COREPACK_ENABLE_DOWNLOAD_PROMPT: "0" };
+// Children — vite in particular — only see this env: the VITE_* keys of .env must reach the
+// web client's import.meta.env, so merge the parsed .env underneath the shell environment.
+const env = { ...fileEnv, ...process.env, COREPACK_ENABLE_DOWNLOAD_PROMPT: "0" };
 
 let ports = null;
 if (!setting("WEB_PORT") && !setting("API_PORT")) {
